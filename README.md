@@ -1,7 +1,7 @@
 # Syntara — Grammar-Constrained Structured Decoding Engine
 
 [![Syntara CI](https://github.com/nagarjunak-pixel/syntara/actions/workflows/ci.yml/badge.svg)](https://github.com/nagarjunak-pixel/syntara/actions/workflows/ci.yml)
-[![Release v1.1.0](https://img.shields.io/badge/release-v1.1.0-1f6feb.svg)](https://github.com/nagarjunak-pixel/syntara/releases/tag/v1.1.0)
+[![Release v1.2.0](https://img.shields.io/badge/release-v1.2.0-1f6feb.svg)](https://github.com/nagarjunak-pixel/syntara/releases/tag/v1.2.0)
 ![Python 3.13](https://img.shields.io/badge/python-3.13-blue) ![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C) ![mypy strict](https://img.shields.io/badge/mypy-strict-success) ![coverage](https://img.shields.io/badge/coverage-%E2%89%A595%25-brightgreen) ![License](https://img.shields.io/badge/license-Apache--2.0-lightgrey)
 
 **Syntara makes an LLM's output match a JSON Schema, regex or context-free grammar by construction, not by retrying.**
@@ -154,6 +154,10 @@ model.
   per UTF-8 byte for non-ASCII characters.
 - The bundled LM is a deterministic 4-gram model, so CI runs in seconds without weights. The
   masking layer does not depend on the model.
+
+## v1.2.0 — Verifiable Financial Formula AST Gate & Answer-Masked Context Determinacy (`src/syntara/verifiable_finqa_gate.py`)
+
+Prose-only LLM judges routinely approve plausible financial narratives whose arithmetic drifts or whose retrieved context omits required operands. `VerifiableFinQAGate` (`POST /v1/finqa-verify`, `arXiv:2612.04322`) evaluates constrained arithmetic formulas via a safe zero-`eval()` AST interpreter (`+`, `-`, `*`, `/`, `**`, `abs`, `round`, `min`, `max`) against named ledger inputs within basis-point tolerance while checking answer-masked source-context determinacy.
 
 ## v1.1.0 — Amount-Scaled Cost-Matrix Decision Layer (`src/syntara/cost_matrix.py`)
 

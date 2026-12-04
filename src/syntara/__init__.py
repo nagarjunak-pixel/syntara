@@ -18,8 +18,14 @@ from syntara.index import RegexConstraint, TokenIndex
 from syntara.regex import Dfa, compile_regex
 from syntara.schema import schema_to_regex, validate, validate_text
 from syntara.tokenizer import BPETokenizer, Vocabulary
+from syntara.verifiable_finqa_gate import (
+    FinQAVerificationResult,
+    FormulaVerificationError,
+    VerifiableFinQAGate,
+    evaluate_safe_formula,
+)
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 __all__ = [
     "BPETokenizer",
@@ -28,14 +34,18 @@ __all__ = [
     "CostMatrixDecisionHead",
     "Dfa",
     "EarleyParser",
+    "FinQAVerificationResult",
+    "FormulaVerificationError",
     "Generation",
     "GrammarConstraint",
     "LedgerStreamSummary",
     "RegexConstraint",
     "TokenIndex",
+    "VerifiableFinQAGate",
     "Vocabulary",
     "__version__",
     "compile_regex",
+    "evaluate_safe_formula",
     "expected_calibration_error",
     "generate",
     "kl_divergence_nats",

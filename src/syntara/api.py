@@ -17,6 +17,7 @@ from syntara.lm import NGramLM
 from syntara.regex import RegexError, compile_regex
 from syntara.schema import SchemaError, schema_to_regex, validate_text
 from syntara.tokenizer import Vocabulary
+from syntara.verifiable_finqa_gate import FormulaVerificationError, VerifiableFinQAGate
 
 
 class ConstraintSpec(BaseModel):
@@ -83,6 +84,27 @@ class CostDecisionResponse(BaseModel):
     expected_savings_usd: float
     kl_to_uniform_nats: float
     policy_distribution: list[float]
+
+
+class FinQAVerifyRequest(BaseModel):
+    formula: str = Field(min_length=1, max_length=512)
+    ledger_vars: dict[str, float] = Field(min_length=1)
+    claimed_value: float
+    source_context: str = ""
+    max_rel_bps: float = Field(default=5.0, ge=0.0)
+    require_context_determinacy: bool = True
+
+
+class FinQAVerifyResponse(BaseModel):
+    passed: bool
+    computed_value: float
+    claimed_value: float
+    abs_error: float
+    rel_error_bps: float
+    referenced_vars: list[str]
+    missing_context_vars: list[str]
+    answer_masked_determinate: bool
+    failure_reason: str | None
 
 
 def _regex_for(spec: ConstraintSpec) -> str | None:
@@ -204,6 +226,31 @@ def create_app() -> FastAPI:
             expected_savings_usd=res.expected_savings_usd,
             kl_to_uniform_nats=res.kl_to_uniform_nats,
             policy_distribution=list(res.policy_distribution),
+        )
+
+    @app.post("/v1/finqa-verify", response_model=FinQAVerifyResponse)
+    def finqa_verify_endpoint(req: FinQAVerifyRequest) -> FinQAVerifyResponse:
+        gate = VerifiableFinQAGate(max_rel_bps=req.max_rel_bps)
+        try:
+            res = gate.verify(
+                formula=req.formula,
+                ledger_vars=req.ledger_vars,
+                claimed_value=req.claimed_value,
+                source_context=req.source_context,
+                require_context_determinacy=req.require_context_determinacy,
+            )
+        except (FormulaVerificationError, ValueError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        return FinQAVerifyResponse(
+            passed=res.passed,
+            computed_value=res.computed_value,
+            claimed_value=res.claimed_value,
+            abs_error=res.abs_error,
+            rel_error_bps=res.rel_error_bps,
+            referenced_vars=list(res.referenced_vars),
+            missing_context_vars=list(res.missing_context_vars),
+            answer_masked_determinate=res.answer_masked_determinate,
+            failure_reason=res.failure_reason,
         )
 
     return app

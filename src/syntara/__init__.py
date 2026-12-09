@@ -17,6 +17,13 @@ from syntara.earley import EarleyParser, GrammarConstraint, parse_grammar
 from syntara.index import RegexConstraint, TokenIndex
 from syntara.regex import Dfa, compile_regex
 from syntara.schema import schema_to_regex, validate, validate_text
+from syntara.temporal_policy_override import (
+    LedgerLineItem,
+    PolicyReconciliationReport,
+    PolicyRuleDirective,
+    ReconciledLineAudit,
+    TemporalPolicyOverrideAuditor,
+)
 from syntara.tokenizer import BPETokenizer, Vocabulary
 from syntara.verifiable_finqa_gate import (
     FinQAVerificationResult,
@@ -25,7 +32,7 @@ from syntara.verifiable_finqa_gate import (
     evaluate_safe_formula,
 )
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 
 __all__ = [
     "BPETokenizer",
@@ -38,8 +45,13 @@ __all__ = [
     "FormulaVerificationError",
     "Generation",
     "GrammarConstraint",
+    "LedgerLineItem",
     "LedgerStreamSummary",
+    "PolicyReconciliationReport",
+    "PolicyRuleDirective",
+    "ReconciledLineAudit",
     "RegexConstraint",
+    "TemporalPolicyOverrideAuditor",
     "TokenIndex",
     "VerifiableFinQAGate",
     "Vocabulary",

@@ -1,7 +1,7 @@
 # Syntara — Grammar-Constrained Structured Decoding Engine
 
 [![Syntara CI](https://github.com/nagarjunak-pixel/syntara/actions/workflows/ci.yml/badge.svg)](https://github.com/nagarjunak-pixel/syntara/actions/workflows/ci.yml)
-[![Release v1.2.0](https://img.shields.io/badge/release-v1.2.0-1f6feb.svg)](https://github.com/nagarjunak-pixel/syntara/releases/tag/v1.2.0)
+[![Release v1.3.0](https://img.shields.io/badge/release-v1.3.0-1f6feb.svg)](https://github.com/nagarjunak-pixel/syntara/releases/tag/v1.3.0)
 ![Python 3.13](https://img.shields.io/badge/python-3.13-blue) ![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C) ![mypy strict](https://img.shields.io/badge/mypy-strict-success) ![coverage](https://img.shields.io/badge/coverage-%E2%89%A595%25-brightgreen) ![License](https://img.shields.io/badge/license-Apache--2.0-lightgrey)
 
 **Syntara makes an LLM's output match a JSON Schema, regex or context-free grammar by construction, not by retrying.**
@@ -154,6 +154,10 @@ model.
   per UTF-8 byte for non-ASCII characters.
 - The bundled LM is a deterministic 4-gram model, so CI runs in seconds without weights. The
   masking layer does not depend on the model.
+
+## v1.3.0 — Temporal Policy-Override Expense & ERP Quoting Reconciler (`src/syntara/temporal_policy_override.py`)
+
+Enterprise expense-audit and ERP-quoting pipelines often receive conflicting limits in a single bundle: baseline handbook caps, timestamped signed executive overrides, and informal peer chat rumors. `TemporalPolicyOverrideAuditor` (`POST /v1/policy-reconcile`) resolves effective category caps at each line-item timestamp, rejects unverified peer rumors or unsigned override claims, and emits an auditable before/after variance ledger.
 
 ## v1.2.0 — Verifiable Financial Formula AST Gate & Answer-Masked Context Determinacy (`src/syntara/verifiable_finqa_gate.py`)
 

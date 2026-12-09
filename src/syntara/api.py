@@ -16,6 +16,12 @@ from syntara.index import RegexConstraint
 from syntara.lm import NGramLM
 from syntara.regex import RegexError, compile_regex
 from syntara.schema import SchemaError, schema_to_regex, validate_text
+from syntara.temporal_policy_override import (
+    LedgerLineItem,
+    PolicyRuleDirective,
+    SourceAuthority,
+    TemporalPolicyOverrideAuditor,
+)
 from syntara.tokenizer import Vocabulary
 from syntara.verifiable_finqa_gate import FormulaVerificationError, VerifiableFinQAGate
 
@@ -93,6 +99,28 @@ class FinQAVerifyRequest(BaseModel):
     source_context: str = ""
     max_rel_bps: float = Field(default=5.0, ge=0.0)
     require_context_determinacy: bool = True
+
+
+class PolicyDirectivePayload(BaseModel):
+    rule_id: str = Field(min_length=1)
+    category: str = Field(min_length=1)
+    max_amount_usd: float = Field(ge=0.0)
+    effective_from_iso: str = Field(min_length=1)
+    effective_until_iso: str | None = None
+    authority: SourceAuthority
+    approver_id: str = ""
+
+
+class LineItemPayload(BaseModel):
+    line_id: str = Field(min_length=1)
+    category: str = Field(min_length=1)
+    submitted_amount_usd: float = Field(ge=0.0)
+    incurred_at_iso: str = Field(min_length=1)
+
+
+class PolicyReconcileRequest(BaseModel):
+    directives: list[PolicyDirectivePayload]
+    line_items: list[LineItemPayload]
 
 
 class FinQAVerifyResponse(BaseModel):
@@ -252,5 +280,55 @@ def create_app() -> FastAPI:
             answer_masked_determinate=res.answer_masked_determinate,
             failure_reason=res.failure_reason,
         )
+
+    @app.post("/v1/policy-reconcile")
+    def policy_reconcile_endpoint(req: PolicyReconcileRequest) -> dict[str, Any]:
+        auditor = TemporalPolicyOverrideAuditor()
+        try:
+            rep = auditor.reconcile(
+                directives=[
+                    PolicyRuleDirective(
+                        rule_id=d.rule_id,
+                        category=d.category,
+                        max_amount_usd=d.max_amount_usd,
+                        effective_from_iso=d.effective_from_iso,
+                        effective_until_iso=d.effective_until_iso,
+                        authority=d.authority,
+                        approver_id=d.approver_id,
+                    )
+                    for d in req.directives
+                ],
+                line_items=[
+                    LedgerLineItem(
+                        line_id=li.line_id,
+                        category=li.category,
+                        submitted_amount_usd=li.submitted_amount_usd,
+                        incurred_at_iso=li.incurred_at_iso,
+                    )
+                    for li in req.line_items
+                ],
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+        return {
+            "total_lines": rep.total_lines,
+            "ignored_peer_rumor_rules": list(rep.ignored_peer_rumor_rules),
+            "total_submitted_usd": rep.total_submitted_usd,
+            "total_approved_usd": rep.total_approved_usd,
+            "total_disallowed_usd": rep.total_disallowed_usd,
+            "reconciled_lines": [
+                {
+                    "line_id": r.line_id,
+                    "category": r.category,
+                    "applied_rule_id": r.applied_rule_id,
+                    "effective_cap_usd": r.effective_cap_usd,
+                    "approved_amount_usd": r.approved_amount_usd,
+                    "disallowed_variance_usd": r.disallowed_variance_usd,
+                    "verdict": r.verdict,
+                }
+                for r in rep.reconciled_lines
+            ],
+        }
 
     return app
